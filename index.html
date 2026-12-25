@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PneuSense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: clinical and calm, like a radiology reading room; honest numbers, no hype.
+IDEA: a light box with an X-ray film clipped to it: the result card is read off the film.
+PICTURE: a drawn chest film with a glowing collapse outline and the app's result card beside it.
+COLOUR and TYPE: film-black and light-box white, one signal coral for the outline; Instrument Sans + Inter.
+LAYOUT: full-width bands; hero film + card; numbers set like a lab report; sources at the foot.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f8,#0b0e13);--panel:light-dark(#ffffff,#121722);--film:#0d1117;--ink:light-dark(#121722,#e9edf3);
+--dim:light-dark(#4d5768,#9aa5b6);--line:light-dark(#dfe4ea,#232b38);--glow:#e9f1ff;--coral:#ff5a4e;--ok:light-dark(#0f8a5f,#3ecf8e);--warn:light-dark(#a86a00,#f0b429)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Instrument Sans",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5vw,56px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.01em}
+h3{font-size:19px;font-weight:600}
+p{margin:0}a{color:inherit}
+.band{padding:clamp(36px,5vw,80px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:12px max(5vw,16px);flex-wrap:wrap}
+nav b{font-family:"Instrument Sans",Inter,system-ui,sans-serif;font-size:18px;margin-inline-end:auto}nav a{text-decoration:none;color:var(--dim);font-size:15px}nav a:hover{color:var(--ink)}
+.hero{background:var(--film);color:#e9edf3;padding-top:clamp(32px,5vw,72px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p.lead{font-size:19px;color:#b9c3d3;margin-top:18px;max-width:34ch}
+.pill{display:inline-block;margin-top:22px;padding:6px 12px;border:1px solid #2f3a4c;border-radius:999px;color:#9fb0c8;font-size:14px}
+.box{position:relative;background:radial-gradient(ellipse at 50% 40%,#f6f9ff 0%,#dfe8f7 55%,#c3cfe2 100%);border-radius:18px;padding:18px;box-shadow:0 30px 80px -30px #000}
+.box svg{display:block;width:100%;height:auto;border-radius:10px}
+.card{position:absolute;right:-10px;bottom:-26px;width:min(250px,58%);background:#fff;color:#121722;border-radius:14px;padding:14px 16px;box-shadow:0 18px 40px -14px rgba(0,0,0,.55);font-size:14px}
+.card .k{color:#5b6576;font-size:13px}.card .v{font-family:"Instrument Sans",Inter,system-ui,sans-serif;font-size:28px;font-weight:700;color:#c62f24;line-height:1.1}
+.card .rel{display:flex;gap:6px;align-items:center;margin-top:8px}.dot{width:10px;height:10px;border-radius:50%;background:#0f8a5f}
+.hero-foot{height:56px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.stat{border-top:3px solid var(--ink);padding-top:12px}.stat .n{font-family:"Instrument Sans",Inter,system-ui,sans-serif;font-size:clamp(34px,4vw,46px);font-weight:700;line-height:1}
+.stat p{color:var(--dim);margin-top:8px;font-size:15px}
+.intro{color:var(--dim);font-size:18px;max-width:62ch;margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.step .num{font-family:"Instrument Sans",Inter,system-ui,sans-serif;font-weight:700;color:var(--coral);font-size:15px;margin-bottom:6px}
+.step p{color:var(--dim);margin-top:8px;font-size:15px}
+.results{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:600;color:var(--dim);font-size:14px}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}
+.meter{margin-top:6px}.row{display:grid;grid-template-columns:88px minmax(0,1fr) 54px;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.fill{height:100%;border-radius:6px}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}.shots figure{margin:0}.shots img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}.shots figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.limit{border-left:3px solid var(--warn);padding:4px 0 4px 14px}.limit p{color:var(--dim);margin-top:6px;font-size:15px}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.story blockquote{margin:0;font-family:"Instrument Sans",Inter,system-ui,sans-serif;font-size:clamp(22px,2.6vw,28px);line-height:1.3}
+.story p{color:var(--dim);margin-top:14px}
+.small{font-size:14px;color:var(--dim)}ol.src{padding-left:20px;color:var(--dim);font-size:14px}ol.src li{margin:6px 0}
+footer{border-top:1px solid var(--line)}
+.team{list-style:none;padding:0;margin:14px 0 0}.team li{padding:6px 0;border-bottom:1px solid var(--line)}
+@media(max-width:860px){.hero .wrap,.results,.story{grid-template-columns:minmax(0,1fr)}.card{position:static;width:auto;margin-top:14px}}
+@media(max-width:640px){.cols3,.steps,.limits,.shots{grid-template-columns:minmax(0,1fr)}nav a.opt{display:none}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b><svg viewBox="0 0 200 210" width="26" height="27" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><g>
+<path d="M100 26 V70 Q100 80 90 88 M100 70 Q100 80 110 88" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M92 68 C80 54 56 60 42 92 C26 128 20 168 30 188 C40 202 70 200 92 184 C97 160 97 92 92 68 Z" fill="currentColor"/>
+<path d="M108 68 C120 54 144 60 158 92 C174 128 180 168 170 188 C160 202 130 200 108 184 C103 160 103 92 108 68 Z" fill="#4CA58A"/>
+<g stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M121 132 V123 H130"/><path d="M146 123 H155 V132"/><path d="M155 148 V157 H146"/><path d="M130 157 H121 V148"/>
+</g>
+</g></svg>PneuSense</b><a href="#problem" class="opt">Problem</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#limits" class="opt">Limits</a><a href="#team" class="opt">Team</a></div></nav>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>Finds a collapsed lung on a chest X-ray, shows where, and says how much to trust it.</h1>
+      <p class="lead">PneuSense flags pneumothorax for the doctors who read X-rays when no radiologist is available, and moves urgent cases to the top of the list.</p>
+      <span class="pill">1st Place, Henrico Innovations Challenge 2026</span> <span class="pill">Student research prototype · not a medical device</span>
+    </div>
+    <div class="box" aria-label="Illustration: a chest X-ray with a highlighted collapse and the PneuSense result card">
+      <svg viewBox="0 0 520 440" role="img">
+        <defs>
+          <radialGradient id="lungL" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#2b3445"/><stop offset="1" stop-color="#121722"/></radialGradient>
+          <radialGradient id="air" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#05070b"/><stop offset="1" stop-color="#0b0f16"/></radialGradient>
+          <filter id="g"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <rect width="520" height="440" fill="#0d1117"/>
+        <path d="M70 430 C80 300 120 120 200 60 L320 60 C400 120 440 300 450 430 Z" fill="#7d8796" opacity=".55"/>
+        <path d="M120 400 C110 280 140 150 205 100 C230 130 238 220 232 300 C228 360 200 400 120 400Z" fill="url(#lungL)"/>
+        <path d="M400 400 C410 280 380 150 315 100 C290 130 282 220 288 300 C292 360 320 400 400 400Z" fill="url(#air)"/>
+        <path d="M392 395 C386 300 362 200 322 150 C306 190 302 250 306 300 C310 350 332 385 392 395Z" fill="url(#lungL)" opacity=".95"/>
+        <g stroke="#c9d2df" stroke-width="5" fill="none" opacity=".55">
+          <path d="M112 160 Q260 120 408 160"/><path d="M106 205 Q260 165 414 205"/><path d="M104 250 Q260 210 416 250"/><path d="M106 295 Q260 255 414 295"/><path d="M112 340 Q260 300 408 340"/>
+        </g>
+        <rect x="248" y="40" width="24" height="380" rx="10" fill="#c9d2df" opacity=".8"/>
+        <path d="M260 230 C300 220 320 270 300 330 C290 360 250 360 240 330 C232 300 236 250 260 230Z" fill="#dfe6ef" opacity=".75"/>
+        <path class="pulse" d="M315 100 C380 150 410 280 402 398 L392 395 C386 300 362 200 322 150 Z" fill="#ff5a4e" opacity=".42" filter="url(#g)"/>
+        <path d="M315 100 C380 150 410 280 402 398 L392 395 C386 300 362 200 322 150 Z" fill="none" stroke="#ff5a4e" stroke-width="3"/>
+        <text x="20" y="30" fill="#9fb0c8" font-family="Inter" font-size="14">Illustration</text>
+      </svg>
+      <div class="card" role="note">
+        <div class="k">Example result · Pneumothorax</div>
+        <div class="v">Likely · 96%</div>
+        <div class="k" style="margin-top:6px">Outlined: left upper chest</div>
+        <div class="rel"><span class="dot"></span><span>High reliability</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-foot"></div>
+</header>
+
+<section id="problem" class="band"><div class="wrap">
+  <h2>A collapsed lung can wait hours for a second look.</h2>
+  <p class="intro">At many emergency departments, X-rays taken at night aren't read by a radiologist until morning, and a missed pneumothorax counts as a major error. Small collapses are the hardest to spot.</p>
+  <div class="cols3">
+    <div class="stat"><div class="n">77</div><p>spontaneous collapsed lungs per 100,000 U.S. hospital visits [1]</p></div>
+    <div class="stat"><div class="n">≈29%</div><p>of patients have another one within a year [2]</p></div>
+    <div class="stat"><div class="n">13 of 36</div><p>rural hospitals in Virginia at risk of closing [3]</p></div>
+  </div>
+</div></section>
+
+<section id="how" class="band" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="intro">Most AI tools only say yes or no. PneuSense answers three questions instead.</p>
+  <div class="steps">
+    <div class="step"><div class="num">Is there a collapse?</div><h3>Five models vote</h3><p>Five neural networks (U-Net, trained on over 10,000 radiologist-labeled chest X-rays) each read the image. Their combined answer is calibrated, so "80%" means about 80%.</p></div>
+    <div class="step"><div class="num">Where is it?</div><h3>A pixel-level outline</h3><p>A full-resolution model traces the collapse on the X-ray, so the doctor can check the AI's reasoning in seconds instead of taking it on faith.</p></div>
+    <div class="step"><div class="num">Can I trust this?</div><h3>A reliability score</h3><p>It measures how clear-cut the combined answer is. On our final test, results rated "high" were wrong 1.6% of the time; "low" ones 45%, telling doctors when to look twice.</p></div>
+  </div>
+</div></section>
+
+<section id="results" class="band"><div class="wrap">
+  <h2>Tested on X-rays it had never seen.</h2>
+  <p class="intro">Every setting was locked before testing, and each test was run once. We report the results as they came out, including where PneuSense struggles.</p>
+  <div class="results">
+    <table>
+      <thead><tr><th>Final test: 1,779 locked X-rays (396 with a collapse)</th><th class="r">Result</th></tr></thead>
+      <tbody>
+        <tr><td>AUROC (picks the X-ray with a collapse over a normal one)</td><td class="r">0.956</td></tr>
+        <tr><td>Collapses caught at the app's alert level</td><td class="r">92.7%</td></tr>
+        <tr><td>Normal X-rays correctly cleared</td><td class="r">86.8%</td></tr>
+        <tr><td>"Unlikely" results that were right</td><td class="r">97.6%</td></tr>
+        <tr><td>Results similar for women and men</td><td class="r">0.951 / 0.961</td></tr>
+        <tr><td><b>External test:</b> collapses caught at 3 hospitals in China it had never seen (498 X-rays)</td><td class="r">78.7%</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <h3>How often each reliability rating was wrong</h3>
+      <div class="meter">
+        <div class="row"><span>High</span><div class="track"><div class="fill" style="width:3.2%;background:var(--ok)"></div></div><span class="r">1.6%</span></div>
+        <div class="row"><span>Moderate</span><div class="track"><div class="fill" style="width:62.6%;background:var(--warn)"></div></div><span class="r">31.3%</span></div>
+        <div class="row"><span>Low</span><div class="track"><div class="fill" style="width:90.6%;background:var(--coral)"></div></div><span class="r">45.3%</span></div>
+      </div>
+      <p class="small">Bars on a 0-50% scale. Final test, 1,779 X-rays. 91% of all mistakes were rated moderate or low.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:36px">See it in action</h3>
+  <div class="shots">
+    <figure><img src="img/catch.jpg" alt="PneuSense app showing a large collapsed lung outlined in red, rated likely with high reliability" loading="lazy"><figcaption><b>Clear catch.</b> A large collapse, outlined, rated likely with high reliability.</figcaption></figure>
+    <figure><img src="img/borderline.jpg" alt="PneuSense app showing a borderline result rated possible with low reliability" loading="lazy"><figcaption><b>Knows when it's unsure.</b> A borderline case rated possible, with low reliability: review carefully.</figcaption></figure>
+    <figure><img src="img/miss.jpg" alt="PneuSense app rating an X-ray with a thin collapse as unlikely" loading="lazy"><figcaption><b>An honest miss.</b> A thin collapse rated unlikely with high reliability. This is the kind of case we are working on.</figcaption></figure>
+  </div>
+  <p class="small">Demo X-rays from PTX-498, Wang et al., CC BY 4.0. These images are from the external test hospitals.</p>
+</div></section>
+
+<section id="limits" class="band" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <h2>What it can't do yet</h2>
+  <div class="limits">
+    <div class="limit"><h3>New hospitals</h3><p>At three hospitals it had never seen, it caught 79% of collapses instead of 93%, and fewer of the smaller ones. Any hospital would need to validate it locally first.</p></div>
+    <div class="limit"><h3>Leans on chest tubes</h3><p>Chest tubes are placed to treat a collapse, and the AI partly learned to look for them. In a blind check by two readers, it caught about 96% of collapses with a tube but 86-89% without one, and only 60-75% of small ones. The first X-ray, before treatment, has no tube.</p></div>
+    <div class="limit"><h3>Confident misses</h3><p>On the final test, 16 of the 29 missed collapses were still rated "high" reliability. The score helps, but it can't catch every mistake.</p></div>
+    <div class="limit"><h3>Children</h3><p>Children are a small part of our data. On the final test it caught 12 of 17 collapses in patients under 18. Too few to be sure, so we treat it as a weakness.</p></div>
+    <div class="limit"><h3>Not a medical device</h3><p>PneuSense is a research prototype. It hasn't been cleared by the FDA and must not be used to make decisions about real patients.</p></div>
+  </div>
+</div></section>
+
+<section id="team" class="band"><div class="wrap story">
+  <div>
+    <blockquote>Two days passed between Rudra's X-ray and the call telling him to go to the ER.</blockquote>
+    <p>In 8th grade, Rudra's flu turned into recurring pneumonia. Two days after a chest X-ray, a radiologist called: one of his lungs had collapsed. He had to quit taekwondo and tennis while it healed. PneuSense started with a question: could those two days of uncertainty be shorter?</p>
+  </div>
+  <div>
+    <h2>Team</h2>
+    <ul class="team">
+      <li><b>Rudra Rajput</b>, team lead: AI and software</li>
+      <li><b>Aashna Mittal</b>: market research and business model</li>
+      <li><b>Rishi Akula</b>: results and competitive analysis</li>
+      <li><b>Diya Doshi</b>: problem research and outreach</li>
+    </ul>
+    <p>Tucker High School, Henrico County, Virginia. <b>1st Place, Henrico Innovations Challenge 2026.</b></p>
+    <p class="small">Built with Python, PyTorch and cloud GPUs. Code and some writing were drafted with help from an AI assistant (Claude, by Anthropic); the project's goals, testing plan, hand-labeled checks, design choices and results are the team's.</p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <h3>Sources and data</h3>
+  <ol class="src">
+    <li>Cattran et al., <i>Annals of the American Thoracic Society</i> (2020): spontaneous pneumothorax incidence in U.S. hospital visits. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7919158">pmc.ncbi.nlm.nih.gov/articles/PMC7919158</a></li>
+    <li><i>Diagnostics</i> (2025): recurrence within the first year. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12294247">pmc.ncbi.nlm.nih.gov/articles/PMC12294247</a></li>
+    <li>Virginia Joint Commission on Health Care, via Virginia Mercury (June 10, 2026). <a href="https://virginiamercury.com/2026/06/10/state-report-finds-13-rural-hospitals-vulnerable-to-closure/">virginiamercury.com</a></li>
+    <li>Off-hours X-ray reading and missed pneumothorax: Tranovich et al., <i>Western Journal of Emergency Medicine</i> (2019). <a href="https://westjem.com/?p=15859">westjem.com</a></li>
+    <li>Training data: SIIM-ACR Pneumothorax Segmentation (Kaggle). External test: PTX-498, Wang et al., CC BY 4.0 (<a href="https://zenodo.org/records/8266529">zenodo.org/records/8266529</a>).</li>
+  </ol>
+  <p class="small" style="margin-top:14px">The X-ray above is an illustration, not a patient image. Research prototype; not for clinical use.</p>
+</div></footer>
+</body>
+</html>
