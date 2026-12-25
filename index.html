@@ -43,8 +43,6 @@ nav{margin-left:auto;display:flex;gap:24px}
 nav a{text-decoration:none;color:var(--slate);font-size:15px;font-weight:500}
 nav a:hover{color:var(--ink)}
 
-.hero{padding:72px 0 96px}
-.hero-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:end}
 .btn{display:inline-block;padding:13px 22px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none;border:0;cursor:pointer}
 .btn.primary{background:var(--ink);color:#fff}
 .btn.primary:hover{background:#1c3756}
@@ -229,6 +227,68 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
   .wrap{padding:0 18px}.lightbox{padding:12px}
   .team{grid-template-columns:minmax(0,1fr)}
 }
+
+/* hero: radiology reading room */
+.hero{background:radial-gradient(ellipse at 75% 40%,#16304D 0%,#0B1625 62%);color:#EAF1F8;padding:80px 0 96px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:64px;align-items:center}
+.hero h1{color:#fff}
+.hero .lede{color:#B7C6D8;margin-top:24px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn.light{background:#fff;color:var(--ink)}
+.btn.light:hover{background:#DDE8F3}
+.btn.outline{border:1.5px solid #6F86A3;color:#fff}
+.btn.outline:hover{border-color:#fff}
+.hero .credentials{color:#9DB0C6}
+.hero .credentials b{color:#fff}
+.viewbox{margin:0}
+.plate{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:visible;background:#000;box-shadow:0 0 0 1px #2B4362,0 40px 120px -30px rgba(90,160,230,.45)}
+.plate img{position:absolute;inset:0;width:100%;height:100%;border-radius:16px}
+.plate .glow{opacity:.72;filter:drop-shadow(0 0 18px rgba(255,80,85,.55))}
+.call{position:absolute;display:grid;gap:2px;font-size:13px;color:#C9D6E5;background:rgba(11,22,37,.86);border:1px solid #33506F;border-radius:10px;padding:8px 12px;max-width:200px;backdrop-filter:blur(4px)}
+.call b{color:#fff;font-size:15px}
+.call i{position:absolute;height:1px;background:#8FB3D9}
+.call i::after{content:"";position:absolute;right:-4px;top:-3px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.c1{top:14%;right:-6%}
+.c1 i{width:70px;right:100%;top:50%}
+.c1 i::after{left:-4px;right:auto}
+.c2{top:50%;right:-10%}
+.c2 i{width:50px;right:100%;top:50%}
+.c2 i::after{left:-4px;right:auto}
+.c3{bottom:7%;left:-8%}
+.c3 i{display:none}
+.viewbox figcaption{margin-top:16px;color:#8EA3BB;font-size:14px}
+.demo-band{padding:88px 0 96px}
+.demo-band .lightbox{margin-top:0}
+
+/* waiting comparison */
+.wait{margin-top:56px;display:grid;gap:22px}
+.lane{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:center}
+.lane span{font-weight:600}
+.lane .bar{position:relative;height:44px;border-radius:10px;background:var(--paper);border:1px solid var(--rule);overflow:hidden}
+.lane .fillw{position:absolute;inset:0 auto 0 0;display:flex;align-items:center;padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.lane.slow .fillw{width:100%;background:repeating-linear-gradient(135deg,#F7E3E4 0 10px,#FBEFF0 10px 20px);color:#9B2C32}
+.lane.fast .fillw{width:9%;min-width:230px;background:#D9F2EE;color:#076B60}
+.wait .caption{color:var(--slate);font-size:15px;margin-left:190px}
+
+/* horizontal roadmap on wide screens */
+@media (min-width:1021px){
+  .plan{grid-template-columns:minmax(0,1fr);gap:48px}
+  .plan>div:first-child{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:end}
+  .plan>div:first-child .price{margin-top:0}
+  ol.timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;border-left:0;border-top:2px solid var(--rule);padding-top:0}
+  ol.timeline li{padding:28px 0 0 0}
+  ol.timeline li::before{left:0;top:-8px}
+}
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:48px}
+  .c1{right:2%}.c2{right:2%}.c3{left:2%}
+  .call i{display:none}
+}
+@media (max-width:560px){
+  .call{font-size:12px;padding:6px 9px;max-width:150px}
+  .lane{grid-template-columns:minmax(0,1fr);gap:8px}
+  .wait .caption{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -248,18 +308,34 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
 
 <main id="top">
   <div class="hero">
-    <div class="wrap">
-      <div class="hero-top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
         <h1>A second opinion for every emergency room X-ray.</h1>
-        <div>
-          <p class="lede">PneuSense is AI that spots a collapsed lung on a chest X-ray, highlights where it is, and tells the doctor how much to trust the result. It runs on an ordinary laptop, built for small hospitals that read X-rays at night without a radiologist.</p>
-          <div class="credentials">
-            <span><b>1st place</b>, Henrico Innovations Challenge 2026</span>
-            <span>Tested on 1,779 X-rays it had never seen, plus X-rays from 3 outside hospitals</span>
-          </div>
+        <p class="lede">PneuSense is AI that spots a collapsed lung on a chest X-ray, highlights where it is, and tells the doctor how much to trust the result. It runs on an ordinary laptop, built for small hospitals that read X-rays at night without a radiologist.</p>
+        <div class="actions">
+          <a class="btn light" href="#demo">Open the app preview</a>
+          <a class="btn outline" href="#results">See the test results</a>
+        </div>
+        <div class="credentials">
+          <span><b>1st place</b>, Henrico Innovations Challenge 2026</span>
+          <span>Tested on 1,779 X-rays it had never seen, plus X-rays from 3 outside hospitals</span>
         </div>
       </div>
+      <figure class="viewbox">
+        <div class="plate">
+          <img src="img/cases/a198.jpg" width="880" height="880" alt="Chest X-ray from an outside hospital with a collapsed left lung highlighted in red by PneuSense.">
+          <img class="glow" src="img/cases/a198_ai.png" width="880" height="880" alt="">
+          <span class="call c1"><i></i><b>Where</b>The highlighted collapse</span>
+          <span class="call c2"><i></i><b>99%</b>Pneumothorax likely</span>
+          <span class="call c3"><i></i><b>High reliability</b>Wrong only 1.6% of the time on our final test</span>
+        </div>
+        <figcaption>A real PneuSense result on an X-ray from a hospital it never trained on.</figcaption>
+      </figure>
+    </div>
+  </div>
 
+  <div class="demo-band">
+    <div class="wrap">
       <div class="lightbox" id="demo">
         <div class="lightbox-head">
           <h2>A preview of the PneuSense app</h2>
@@ -334,6 +410,11 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
         <div class="fact"><div class="figure">57 million</div><p>U.S. emergency room visits each year include an X-ray.</p></div>
         <div class="fact"><div class="figure">7.4%</div><p>of U.S. emergency departments had no attending physician on site around the clock in 2022. Most were small or rural hospitals.</p></div>
         <div class="fact"><div class="figure word">One thin line</div><p>is all an early collapse may show on an X-ray, and it is even harder to see when the patient is lying flat.</p></div>
+      </div>
+      <div class="wait" aria-label="Waiting for a second opinion on an overnight X-ray">
+        <div class="lane slow"><span>Without PneuSense</span><div class="bar"><div class="fillw">X-ray taken overnight, radiologist reads it in the morning</div></div></div>
+        <div class="lane fast"><span>With PneuSense</span><div class="bar"><div class="fillw">A second opinion in seconds</div></div></div>
+        <p class="caption">PneuSense doesn't replace the radiologist. It gives the doctor on duty a second opinion while they wait.</p>
       </div>
     </div>
   </section>
