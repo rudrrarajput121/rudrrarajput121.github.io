@@ -358,8 +358,23 @@ ol.days li.ring::before{background:#F2555A;border-color:#F2555A;box-shadow:0 0 0
 ol.days .when{font-size:14px;color:#8EA3BB;font-weight:600}
 ol.days b{color:#fff;font-size:20px;font-weight:600}
 ol.days li>span:last-child{color:#B7C6D8}
-.drop{margin-top:72px;padding-top:48px;border-top:1px solid #22385A;font:500 clamp(36px,4.6vw,64px)/1.1 var(--serif);letter-spacing:-.015em;color:#fff}
 @media (max-width:900px){.story-grid{grid-template-columns:minmax(0,1fr);gap:40px}}
+
+.drop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:56px;align-items:center;margin-top:72px;padding-top:48px;border-top:1px solid #22385A}
+.drop p{margin:0;font:500 clamp(34px,4.2vw,58px)/1.12 var(--serif);letter-spacing:-.015em;color:#fff;max-width:20ch}
+.drop p span{display:block;margin-top:14px;font-size:.55em;color:#7FE3D4}
+.watch{margin:0;display:grid;justify-items:center;gap:10px;text-align:center}
+.watch svg{width:170px;height:170px}
+.watch figcaption{color:#B7C6D8;font-size:15px;display:grid}
+.watch figcaption b{color:#fff;font:500 28px var(--serif)}
+.watch .hand,.watch .sweep{transform-origin:60px 66px}
+.watch.go .hand{animation:tick 1.6s cubic-bezier(.3,.7,.3,1) both}
+.watch .sweep{opacity:0}
+.watch.go .sweep{animation:show .2s 1.4s forwards}
+@keyframes tick{from{transform:rotate(-360deg)}to{transform:rotate(0)}}
+@keyframes show{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.watch .sweep{opacity:1}}
+@media (max-width:900px){.drop{grid-template-columns:minmax(0,1fr);gap:32px}.watch{justify-items:start;text-align:left}}
 </style>
 </head>
 <body>
@@ -636,7 +651,23 @@ ol.days li>span:last-child{color:#B7C6D8}
           <li class="ring"><span class="when">Day 2</span><b>The call</b><span>"Go to the ER."</span></li>
         </ol>
       </div>
-      <p class="drop">Rudra waited two days.<br>PneuSense answers in seconds.</p>
+      <div class="drop">
+        <p>No one should wait two days to breathe again. <span>That's why we built PneuSense.</span></p>
+        <figure class="watch" aria-label="PneuSense answers in seconds">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <rect x="52" y="4" width="16" height="10" rx="3" fill="#2DD4BF"/>
+            <path d="M88 22 l8 -8" stroke="#2DD4BF" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="60" cy="66" r="44" fill="#0F2033" stroke="#2DD4BF" stroke-width="5"/>
+            <g stroke="#4B6683" stroke-width="3" stroke-linecap="round">
+              <path d="M60 28v7"/><path d="M98 66h-7"/><path d="M60 104v-7"/><path d="M22 66h7"/>
+            </g>
+            <path class="sweep" d="M60 66 L60 32 A34 34 0 0 1 89 48 Z" fill="rgba(45,212,191,.22)"/>
+            <line class="hand" x1="60" y1="66" x2="60" y2="32" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="60" cy="66" r="5" fill="#fff"/>
+          </svg>
+          <figcaption><b>Seconds</b>From X-ray to second opinion</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -805,6 +836,7 @@ $("prev").addEventListener("click",()=>showReport(rep-1));
 $("next").addEventListener("click",()=>showReport(rep+1));
 
 CASES.forEach((_,i)=>setDone(i)); order([0,1,2,3,4],false); show(0); showReport(0);
+const w=document.querySelector('.watch');if(w&&'IntersectionObserver' in window&&!reduce){const wo=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){w.classList.add('go');wo.disconnect();}});},{threshold:.6});wo.observe(w);}
 if(reduce){status.textContent="Pick an X-ray to see its result.";}
 else{
   const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){io.disconnect();startAuto();}});},{threshold:.45});
