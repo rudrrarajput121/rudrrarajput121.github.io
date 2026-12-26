@@ -289,6 +289,21 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
   .lane{grid-template-columns:minmax(0,1fr);gap:8px}
   .wait .caption{margin-left:0}
 }
+
+/* autoplay */
+.app-bar .auto{margin-left:auto;color:var(--app-dim);font-size:12.5px;display:flex;align-items:center;gap:10px}
+.app-bar .auto + .badge{margin-left:0}
+.app.playing .app-bar .auto::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--app-teal);box-shadow:0 0 0 0 rgba(45,212,191,.6);animation:pulse 1.4s infinite}
+@keyframes pulse{to{box-shadow:0 0 0 8px rgba(45,212,191,0)}}
+#replay{background:transparent;border:1px solid var(--app-line);color:var(--app-text);border-radius:99px;padding:3px 12px;font-size:12px;cursor:pointer}
+#replay:hover{border-color:var(--app-teal)}
+.case-btn.waiting .dot{background:#3A4A63}
+.case-btn.working .dot{background:transparent;border:2px solid var(--app-teal);border-right-color:transparent;width:11px;height:11px;margin-top:5px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.case-btn.working small{color:var(--app-teal)}
+.result.pending>*{opacity:.25;transition:opacity .3s}
+.result>*{transition:opacity .3s}
+@media (max-width:760px){.app-bar .auto{display:none}}
 </style>
 </head>
 <body>
@@ -339,18 +354,18 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
       <div class="lightbox" id="demo">
         <div class="lightbox-head">
           <h2>A preview of the PneuSense app</h2>
-          <p>An interactive sample that replays real PneuSense results on five X-rays from outside hospitals. The full app runs on a hospital's own computer.</p>
+          <p>A replay of real PneuSense results on five X-rays from outside hospitals: watch it analyze and sort them, then click anywhere to explore. The full app runs on a hospital's own computer.</p>
         </div>
-        <div class="app" aria-label="Interactive PneuSense demo">
+        <div class="app" id="app" aria-label="Interactive PneuSense demo">
           <div class="app-bar">
             <span class="logo"><img src="img/favicon.svg" alt=""><b style="font-weight:600">Pneu<span>Sense</span></b></span>
             <span class="crumb">Triage worklist</span>
-            <span class="badge">Interactive preview</span>
+            <span class="auto" id="autoStatus" aria-live="polite"></span><span class="badge">Interactive preview</span>
           </div>
           <div class="app-body">
             <div class="worklist" role="group" aria-label="Worklist">
               <h4>Worklist</h4>
-              <div class="sub">5 X-rays, most urgent first</div>
+              <div class="sub" id="wsub">5 X-rays, most urgent first</div>
               <div id="cases"></div>
               <div class="foot">5 models loaded. Images are analyzed on this computer and never stored.</div>
             </div>
@@ -370,7 +385,7 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
                 <span class="hint">Turn the highlight off to compare with the plain X-ray</span>
               </div>
             </div>
-            <div class="result" aria-live="polite">
+            <div class="result" id="result">
               <span class="pill" id="pill"></span>
               <div class="prob"><b id="pct"></b><span>% probability</span></div>
               <div>
@@ -576,26 +591,47 @@ const CASES=[
  {id:"c31",name:"X-ray 4, Site C",file:"xray_15_SiteC_31.png",cat:"likely",p:60,rel:"low",per:[87.8,24.7,19.4,66.5,97.0],agree:5,area:1.81},
  {id:"a245",name:"X-ray 5, Site A",file:"xray_18_SiteA_245.png",cat:"possible",p:49,rel:"low",per:[95.7,10.5,24.1,62.9,37.1],agree:4,area:3.98}
 ];
+const ARRIVAL=[4,1,3,0,2]; // order the X-rays come in, before sorting
 const RELTXT={high:["High reliability",5,HI],moderate:["Moderate reliability",3,MOD],low:["Low reliability",1,LOW]};
 const CATTXT={likely:"Pneumothorax likely",possible:"Possible pneumothorax"};
 const $=id=>document.getElementById(id);
-let cur=0, rep=0;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cur=0, rep=0, auto=false, timers=[];
 CASES.forEach(c=>{[c.id+".jpg",c.id+"_ai.png"].forEach(f=>{const i=new Image();i.src="img/cases/"+f;});});
 
-const list=$("cases");
+const list=$("cases"); const btns=[];
 CASES.forEach((c,i)=>{
-  const b=document.createElement("button");b.type="button";b.className="case-btn";
-  const dot=c.cat==="likely"?"var(--app-red)":"var(--app-amber)";
-  b.innerHTML=`<span class="dot" style="background:${dot}"></span><span><b>${c.name}</b><small>${c.cat==="likely"?"Likely":"Possible"}, ${c.p}%, reliability ${c.rel}</small></span>`;
-  b.addEventListener("click",()=>show(i));
-  list.appendChild(b);
+  const b=document.createElement("button");b.type="button";b.className="case-btn";b.dataset.i=i;
+  b.innerHTML=`<span class="dot"></span><span><b>${c.name}</b><small></small></span>`;
+  b.addEventListener("click",()=>{show(i);});
+  btns.push(b);
 });
-function show(i){
+function setDone(i){
+  const c=CASES[i],b=btns[i];b.classList.remove("waiting","working");
+  b.querySelector(".dot").style.background=c.cat==="likely"?"var(--app-red)":"var(--app-amber)";
+  b.querySelector("small").textContent=`${c.cat==="likely"?"Likely":"Possible"}, ${c.p}%, reliability ${c.rel}`;
+}
+function setState(i,state){
+  const b=btns[i];b.classList.remove("waiting","working");b.classList.add(state);
+  b.querySelector(".dot").style.background="";
+  b.querySelector("small").textContent=state==="working"?"Analyzing":"Waiting";
+}
+function order(arr,animate){
+  const first=new Map(btns.map(b=>[b,b.getBoundingClientRect().top]));
+  arr.forEach(i=>list.appendChild(btns[i]));
+  if(!animate||reduce) return;
+  btns.forEach(b=>{const d=first.get(b)-b.getBoundingClientRect().top;if(!d)return;
+    b.style.transition="none";b.style.transform=`translateY(${d}px)`;
+    requestAnimationFrame(()=>{b.style.transition="transform .6s cubic-bezier(.2,.8,.2,1)";b.style.transform="";});});
+}
+function show(i,opts={}){
   cur=i;const c=CASES[i];
-  [...list.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
+  btns.forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
   $("fname").textContent=c.file;
   $("xray").src=`img/cases/${c.id}.jpg`;$("xray").alt=`Chest X-ray ${i+1} from an outside hospital`;
   $("ai").src=`img/cases/${c.id}_ai.png`;$("ai").alt=`PneuSense highlight on X-ray ${i+1}`;
+  $("result").classList.toggle("pending",!!opts.pending);
+  if(opts.pending){$("ai").style.opacity=0;return;}
   const pill=$("pill");pill.className="pill "+c.cat;pill.textContent=CATTXT[c.cat];
   $("pct").textContent=c.p;$("marker").style.left=c.p+"%";
   $("advice").textContent=ADV[c.cat];
@@ -605,14 +641,46 @@ function show(i){
   $("rlabel").textContent=lab;$("rdetail").textContent=det;
   $("per").textContent=c.per.map(v=>v.toFixed(1)+"%").join(", ");
   $("agree").textContent=c.agree+" of 5";$("area").textContent=c.area.toFixed(2)+"% of image";
+  filters();
 }
 function filters(){
   $("xray").style.filter=`brightness(${$("bright").value/100}) contrast(${$("contrast").value/100})`;
-  $("ai").style.opacity=$("outline").checked?$("opacity").value/100:0;
+  if(!$("result").classList.contains("pending")) $("ai").style.opacity=$("outline").checked?$("opacity").value/100:0;
 }
 ["bright","contrast","opacity"].forEach(id=>$(id).addEventListener("input",filters));
 $("outline").addEventListener("change",filters);
-$("toReport").addEventListener("click",()=>{showReport(cur);$("reports").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
+
+/* autoplay: X-rays arrive, get analyzed one by one, the worklist sorts itself by urgency, then it tours the results */
+const status=$("autoStatus");
+function later(fn,ms){timers.push(setTimeout(fn,ms));}
+function stopAuto(){
+  if(!auto) return; auto=false; timers.forEach(clearTimeout); timers=[];
+  CASES.forEach((_,i)=>setDone(i)); order([0,1,2,3,4],true); $("wsub").textContent="5 X-rays, most urgent first";
+  if($("result").classList.contains("pending")) show(cur);
+  $("app").classList.remove("playing");
+  status.innerHTML='Your turn: explore the results <button type="button" id="replay">Replay</button>';
+  $("replay").addEventListener("click",e=>{e.stopPropagation();startAuto();});
+}
+function startAuto(){
+  timers.forEach(clearTimeout); timers=[]; auto=true;
+  $("app").classList.add("playing");
+  status.textContent="Replaying: new X-rays arrive. Click anywhere to take over.";
+  order(ARRIVAL,false); ARRIVAL.forEach(i=>setState(i,"waiting")); $("wsub").textContent="5 new X-rays, in order received";
+  show(ARRIVAL[0],{pending:true});
+  let t=700;
+  ARRIVAL.forEach(i=>{
+    later(()=>{setState(i,"working");show(i,{pending:true});status.textContent="Analyzing each X-ray on this computer.";},t);
+    later(()=>{setDone(i);show(i);},t+900);
+    t+=1900;
+  });
+  later(()=>{status.textContent="Sorting the worklist: most urgent first.";order([0,1,2,3,4],true);$("wsub").textContent="5 X-rays, most urgent first";},t+200);
+  t+=1600;
+  const tour=k=>{if(!auto)return;show(k%5);status.textContent="Most urgent X-rays are read first. Click anywhere to take over.";later(()=>tour(k+1),3400);};
+  later(()=>tour(0),t);
+}
+["pointerdown","keydown","wheel"].forEach(ev=>$("app").addEventListener(ev,e=>{if(e.target.id!=="replay") stopAuto();},{passive:true}));
+
+$("toReport").addEventListener("click",()=>{showReport(cur);$("reports").scrollIntoView({behavior:reduce?"auto":"smooth"});});
 
 const dots=$("dots");
 CASES.forEach((c,i)=>{const d=document.createElement("button");d.type="button";d.setAttribute("aria-label","Report for "+c.name);d.addEventListener("click",()=>showReport(i));dots.appendChild(d);});
@@ -636,7 +704,13 @@ function showReport(i){
 }
 $("prev").addEventListener("click",()=>showReport(rep-1));
 $("next").addEventListener("click",()=>showReport(rep+1));
-show(0);filters();showReport(0);
+
+CASES.forEach((_,i)=>setDone(i)); order([0,1,2,3,4],false); show(0); showReport(0);
+if(reduce){status.textContent="Pick an X-ray to see its result.";}
+else{
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){io.disconnect();startAuto();}});},{threshold:.45});
+  io.observe($("app"));
+}
 </script>
 </body>
 </html>
