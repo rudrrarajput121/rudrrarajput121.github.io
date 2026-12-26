@@ -343,6 +343,23 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
 .notes.bottom .arrow{margin-bottom:4px}
 .lightbox-head{padding-bottom:22px}
 @media (max-width:1020px){.notes{display:none}}
+
+.fullapp{flex-basis:100%;margin-top:6px;font-size:15px;color:var(--ink);background:rgba(255,255,255,.7);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;max-width:none}
+/* story */
+section.night{background:#0B1625;color:#C9D6E5}
+.night h2{color:#fff}
+.story-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px;align-items:start}
+.story-text p{font-size:20px;line-height:1.65;margin-top:22px;max-width:52ch}
+.story-text p:last-child{color:#fff;font-weight:600}
+ol.days{list-style:none;margin:8px 0 0;padding:0;border-left:2px solid #2B4362}
+ol.days li{position:relative;padding:0 0 40px 30px;display:grid;gap:2px}
+ol.days li::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:#0B1625;border:2px solid #6F86A3}
+ol.days li.ring::before{background:#F2555A;border-color:#F2555A;box-shadow:0 0 0 6px rgba(242,85,90,.18)}
+ol.days .when{font-size:14px;color:#8EA3BB;font-weight:600}
+ol.days b{color:#fff;font-size:20px;font-weight:600}
+ol.days li>span:last-child{color:#B7C6D8}
+.drop{margin-top:72px;padding-top:48px;border-top:1px solid #22385A;font:500 clamp(36px,4.6vw,64px)/1.1 var(--serif);letter-spacing:-.015em;color:#fff}
+@media (max-width:900px){.story-grid{grid-template-columns:minmax(0,1fr);gap:40px}}
 </style>
 </head>
 <body>
@@ -355,6 +372,7 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
       <a href="#problem">Problem</a>
       <a href="#results">Results</a>
       <a href="#plan">Plan</a>
+      <a href="#story">Story</a>
       <a href="#team">Team</a>
     </nav>
   </div>
@@ -393,7 +411,8 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
       <div class="lightbox" id="demo">
         <div class="lightbox-head">
           <h2>A preview of the PneuSense app</h2>
-          <p>A replay of real PneuSense results on five X-rays from outside hospitals: watch it analyze and sort them, or click anywhere to explore. The full app runs on a hospital's own computer.</p>
+          <p>A replay of real PneuSense results on five X-rays from outside hospitals: watch it analyze and sort them, or click anywhere to explore.</p>
+          <p class="fullapp">The preview only replays five saved results. The full app reads brand-new X-rays straight from the machine (DICOM, PNG or JPEG), runs all five AI models live on the hospital's own computer, draws full-resolution outlines, checks each image for problems before it reads it, sorts a whole worklist by urgency and prints reports.</p>
         </div>
         <div class="notes top" aria-hidden="true">
           <p class="note-a"><svg class="arrow" viewBox="0 0 120 70" aria-hidden="true"><path d="M100 6 C 70 10, 30 22, 22 60" /><path class="head" d="M13 50 L22 62 L30 49" /></svg><span>Sorts itself: the most urgent X-rays rise to the top</span></p>
@@ -600,13 +619,24 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
     </div>
   </section>
 
-  <section id="story" class="paper">
-    <div class="wrap story">
-      <blockquote>Two days passed between Rudra's X-ray and the call telling him to go to the ER.</blockquote>
-      <div>
-        <p>In 8th grade, Rudra's flu turned into recurring pneumonia. Two days after a chest X-ray, a radiologist called: one of his lungs had collapsed. He had to stop taekwondo and tennis while it healed.</p>
-        <p>PneuSense started with one question: could those two days of waiting be shorter for the next patient?</p>
+  <section id="story" class="night">
+    <div class="wrap">
+      <div class="story-grid">
+        <div class="story-text">
+          <h2>Why we built it</h2>
+          <p>In 8th grade, Rudra caught the flu. It turned into pneumonia, and the pneumonia kept coming back. He got a chest X-ray.</p>
+          <p>For two days, nothing happened. He waited.</p>
+          <p>Then the phone rang. A radiologist had read the X-ray: one of his lungs had collapsed. Go to the ER.</p>
+          <p>He had to stop taekwondo and tennis while it healed. And he kept coming back to one question: the answer was on that X-ray the whole time. Why did it take two days for anyone to see it?</p>
+          <p>His collapse could wait two days. Not every collapse can.</p>
+        </div>
+        <ol class="days" aria-label="Rudra's two days">
+          <li><span class="when">Day 0</span><b>Chest X-ray taken</b><span>The collapsed lung is already on the image.</span></li>
+          <li><span class="when">Day 1</span><b>Waiting</b><span>No answer yet.</span></li>
+          <li class="ring"><span class="when">Day 2</span><b>The call</b><span>"Go to the ER."</span></li>
+        </ol>
       </div>
+      <p class="drop">Rudra waited two days.<br>PneuSense answers in seconds.</p>
     </div>
   </section>
 
@@ -725,7 +755,7 @@ function stopAuto(){
 let idle=null;
 function activity(){
   stopAuto(); clearTimeout(idle);
-  if(!reduce) idle=setTimeout(()=>{if(!auto) startAuto();},4000);
+  if(!reduce) idle=setTimeout(()=>{if(!auto) startAuto();},3000);
 }
 function startAuto(){
   timers.forEach(clearTimeout); timers=[]; auto=true;
@@ -747,7 +777,7 @@ function startAuto(){
   later(()=>tour(0),t);
 }
 ["pointerdown","keydown","wheel","input"].forEach(ev=>$("app").addEventListener(ev,activity,{passive:true}));
-$("app").addEventListener("pointermove",()=>{if(!auto&&idle){clearTimeout(idle);idle=setTimeout(()=>{if(!auto) startAuto();},4000);}},{passive:true});
+$("app").addEventListener("pointermove",()=>{if(!auto&&idle){clearTimeout(idle);idle=setTimeout(()=>{if(!auto) startAuto();},3000);}},{passive:true});
 
 $("toReport").addEventListener("click",()=>{showReport(cur);$("reports").scrollIntoView({behavior:reduce?"auto":"smooth"});});
 
