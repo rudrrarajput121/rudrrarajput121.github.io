@@ -324,6 +324,25 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
 .frame span{position:absolute;left:10px;bottom:10px;background:rgba(11,22,37,.86);color:#E6ECF4;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px}
 .spot figcaption{margin-top:12px;color:var(--slate);font-size:15px}
 @media (max-width:900px){.section-head.split{grid-template-columns:minmax(0,1fr);gap:32px}}
+
+/* annotations around the preview, like marks on a film */
+.notes{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:0 24px;padding:0 4px}
+.notes p{margin:0;position:relative;font:italic 400 19px/1.3 var(--serif);color:var(--ink)}
+.notes span{display:block;max-width:27ch}
+.notes .arrow{width:96px;height:56px;fill:none;stroke:var(--teal);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.notes.top{margin-bottom:6px}
+.notes.top p{display:flex;flex-direction:column-reverse;justify-content:flex-start}
+.notes.top .arrow{margin-top:4px}
+.notes.top .note-a{align-items:flex-start}.notes.top .note-a .arrow{margin-left:10px}
+.notes.top .note-b{align-items:center;text-align:center}
+.notes.top .note-c{align-items:flex-end;text-align:right}.notes.top .note-c .arrow{margin-right:10px}
+.notes.bottom{margin-top:6px}
+.notes.bottom p{display:flex;flex-direction:column}
+.notes.bottom .note-a{align-items:flex-start}.notes.bottom .note-a .arrow{margin-left:10px}
+.notes.bottom .note-c{align-items:flex-end;text-align:right}.notes.bottom .note-c .arrow{margin-right:10px}
+.notes.bottom .arrow{margin-bottom:4px}
+.lightbox-head{padding-bottom:22px}
+@media (max-width:1020px){.notes{display:none}}
 </style>
 </head>
 <body>
@@ -375,6 +394,11 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
         <div class="lightbox-head">
           <h2>A preview of the PneuSense app</h2>
           <p>A replay of real PneuSense results on five X-rays from outside hospitals: watch it analyze and sort them, or click anywhere to explore. The full app runs on a hospital's own computer.</p>
+        </div>
+        <div class="notes top" aria-hidden="true">
+          <p class="note-a"><svg class="arrow" viewBox="0 0 120 70" aria-hidden="true"><path d="M100 6 C 70 10, 30 22, 22 60" /><path class="head" d="M13 50 L22 62 L30 49" /></svg><span>Sorts itself: the most urgent X-rays rise to the top</span></p>
+          <p class="note-b"><svg class="arrow" viewBox="0 0 120 70" aria-hidden="true"><path d="M60 4 C 52 24, 68 40, 60 60" /><path class="head" d="M51 50 L60 62 L69 50" /></svg><span>Shows exactly where the collapse is</span></p>
+          <p class="note-c"><svg class="arrow" viewBox="0 0 120 70" aria-hidden="true"><path d="M20 6 C 50 10, 90 22, 98 60" /><path class="head" d="M90 49 L98 62 L107 50" /></svg><span>Says how much to trust each result, and when to look again</span></p>
         </div>
         <div class="app" id="app" aria-label="Interactive PneuSense demo">
           <div class="app-bar">
@@ -430,6 +454,11 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
               <button class="app-btn" id="toReport" type="button">View report</button>
             </div>
           </div>
+        </div>
+        <div class="notes bottom" aria-hidden="true">
+          <p class="note-a"><svg class="arrow" viewBox="0 0 120 70" aria-hidden="true"><path d="M100 64 C 70 60, 30 48, 22 10" /><path class="head" d="M13 20 L22 8 L30 21" /></svg><span>Runs on the hospital's own computer, so X-rays never leave the building</span></p>
+          <p class="note-b"></p>
+          <p class="note-c"><svg class="arrow" viewBox="0 0 120 70" aria-hidden="true"><path d="M20 64 C 50 60, 90 48, 98 10" /><path class="head" d="M90 21 L98 8 L107 20" /></svg><span>One click prints a report for the patient's file</span></p>
         </div>
       </div>
     </div>
@@ -696,7 +725,7 @@ function stopAuto(){
 let idle=null;
 function activity(){
   stopAuto(); clearTimeout(idle);
-  if(!reduce) idle=setTimeout(()=>{if(!auto) startAuto();},5000);
+  if(!reduce) idle=setTimeout(()=>{if(!auto) startAuto();},4000);
 }
 function startAuto(){
   timers.forEach(clearTimeout); timers=[]; auto=true;
@@ -718,7 +747,7 @@ function startAuto(){
   later(()=>tour(0),t);
 }
 ["pointerdown","keydown","wheel","input"].forEach(ev=>$("app").addEventListener(ev,activity,{passive:true}));
-$("app").addEventListener("pointermove",()=>{if(!auto&&idle){clearTimeout(idle);idle=setTimeout(()=>{if(!auto) startAuto();},5000);}},{passive:true});
+$("app").addEventListener("pointermove",()=>{if(!auto&&idle){clearTimeout(idle);idle=setTimeout(()=>{if(!auto) startAuto();},4000);}},{passive:true});
 
 $("toReport").addEventListener("click",()=>{showReport(cur);$("reports").scrollIntoView({behavior:reduce?"auto":"smooth"});});
 
