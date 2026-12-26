@@ -836,7 +836,15 @@ $("prev").addEventListener("click",()=>showReport(rep-1));
 $("next").addEventListener("click",()=>showReport(rep+1));
 
 CASES.forEach((_,i)=>setDone(i)); order([0,1,2,3,4],false); show(0); showReport(0);
-const w=document.querySelector('.watch');if(w&&'IntersectionObserver' in window&&!reduce){const wo=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){w.classList.add('go');wo.disconnect();}});},{threshold:.6});wo.observe(w);}
+const w=document.querySelector('.watch');
+if(w&&'IntersectionObserver' in window&&!reduce){
+  let wt=null;
+  const spin=()=>{w.classList.remove('go');void w.getBoundingClientRect();w.classList.add('go');};
+  new IntersectionObserver(es=>{es.forEach(e=>{
+    if(e.isIntersecting){spin();clearInterval(wt);wt=setInterval(spin,5000);}
+    else{clearInterval(wt);wt=null;w.classList.remove('go');}
+  });},{threshold:.5}).observe(w);
+}
 if(reduce){status.textContent="Pick an X-ray to see its result.";}
 else{
   const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){io.disconnect();startAuto();}});},{threshold:.45});
