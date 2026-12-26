@@ -304,6 +304,26 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
 .result.pending>*{opacity:.25;transition:opacity .3s}
 .result>*{transition:opacity .3s}
 @media (max-width:760px){.app-bar .auto{display:none}}
+
+/* visuals */
+.step .vis{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#05090F;margin-bottom:22px}
+.step .vis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.chip{position:absolute;left:12px;bottom:12px;background:rgba(11,22,37,.88);color:#E6ECF4;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid #33506F}
+.chip.red{color:#FF8A8E}
+.vis.rel{display:grid;align-content:center;gap:16px;padding:24px 28px 56px;background:linear-gradient(160deg,#122238,#0B1625)}
+.rrow{display:grid;grid-template-columns:86px repeat(5,1fr);gap:6px;align-items:center;color:#B7C6D8;font-size:14px}
+.rrow i{height:10px;border-radius:5px;background:#26364E}
+.rrow i.t{background:#2DD4BF}.rrow i.a{background:#F5B83D}.rrow i.r{background:#F2555A}
+.offline{display:flex;gap:18px;align-items:center}
+.offline .ico{width:48px;height:48px;flex:none;color:var(--ink)}
+.section-head.split{grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:56px;align-items:center}
+.spot{margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frame{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 24px 50px -30px rgba(16,35,58,.6)}
+.frame img{position:absolute;inset:0;width:100%;height:100%}
+.frame span{position:absolute;left:10px;bottom:10px;background:rgba(11,22,37,.86);color:#E6ECF4;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px}
+.spot figcaption{margin-top:12px;color:var(--slate);font-size:15px}
+@media (max-width:900px){.section-head.split{grid-template-columns:minmax(0,1fr);gap:32px}}
 </style>
 </head>
 <body>
@@ -354,7 +374,7 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
       <div class="lightbox" id="demo">
         <div class="lightbox-head">
           <h2>A preview of the PneuSense app</h2>
-          <p>A replay of real PneuSense results on five X-rays from outside hospitals: watch it analyze and sort them, then click anywhere to explore. The full app runs on a hospital's own computer.</p>
+          <p>A replay of real PneuSense results on five X-rays from outside hospitals: watch it analyze and sort them, or click anywhere to explore. The full app runs on a hospital's own computer.</p>
         </div>
         <div class="app" id="app" aria-label="Interactive PneuSense demo">
           <div class="app-bar">
@@ -417,9 +437,18 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
 
   <section id="problem">
     <div class="wrap">
-      <div class="section-head">
-        <h2>At 2 a.m., the doctor often reads the X-ray alone.</h2>
-        <p class="lede">A collapsed lung (pneumothorax) happens when air leaks around the lung. A small one can turn dangerous within hours, and it is one of the easiest findings to miss.</p>
+      <div class="section-head split">
+        <div>
+          <h2>At 2 a.m., the doctor often reads the X-ray alone.</h2>
+          <p class="lede" style="margin-top:20px">A collapsed lung (pneumothorax) happens when air leaks around the lung. A small one can turn dangerous within hours, and it is one of the easiest findings to miss.</p>
+        </div>
+        <figure class="spot">
+          <div class="pair">
+            <div class="frame"><img src="img/cases/c9.jpg" width="880" height="880" alt="A chest X-ray with a small collapsed lung that is hard to see." loading="lazy"><span>What the doctor sees</span></div>
+            <div class="frame"><img src="img/cases/c9.jpg" width="880" height="880" alt="" loading="lazy"><img src="img/cases/c9_ai.png" width="880" height="880" alt="The same X-ray with PneuSense highlighting a small collapse near the top of the lung." loading="lazy" style="opacity:.85"><span>What PneuSense highlights</span></div>
+          </div>
+          <figcaption>A small collapse covering less than 1% of the image, caught by PneuSense with high reliability.</figcaption>
+        </figure>
       </div>
       <div class="facts">
         <div class="fact"><div class="figure">57 million</div><p>U.S. emergency room visits each year include an X-ray.</p></div>
@@ -441,11 +470,15 @@ footer .fine{margin-top:56px;padding-top:24px;border-top:1px solid #2A3B52;font-
         <p class="lede">Most AI tools give a yes or no. PneuSense answers the three questions a doctor actually has.</p>
       </div>
       <div class="steps">
-        <div class="step"><h3>Is there a collapsed lung?</h3><p>Five AI models, developed using more than 10,000 chest X-rays, read the X-ray together in seconds and give one calibrated probability.</p></div>
-        <div class="step"><h3>Where is it?</h3><p>A red highlight shows exactly where PneuSense sees the collapse, so the doctor checks it with their own eyes instead of trusting a black box.</p></div>
-        <div class="step"><h3>How much should I trust it?</h3><p>Every result gets a reliability score: high, moderate or low. When PneuSense isn't sure, it says so and asks the doctor to look again.</p></div>
+        <div class="step"><div class="vis"><img src="img/cases/a20.jpg" width="880" height="880" alt="" loading="lazy"><span class="chip red">Likely, 75%</span></div><h3>Is there a collapsed lung?</h3><p>Five AI models, developed using more than 10,000 chest X-rays, read the X-ray together in seconds and give one calibrated probability.</p></div>
+        <div class="step"><div class="vis"><img src="img/cases/a20.jpg" width="880" height="880" alt="" loading="lazy"><img src="img/cases/a20_ai.png" width="880" height="880" alt="" loading="lazy" style="opacity:.75"><span class="chip">Highlighted area</span></div><h3>Where is it?</h3><p>A red highlight shows exactly where PneuSense sees the collapse, so the doctor checks it with their own eyes instead of trusting a black box.</p></div>
+        <div class="step"><div class="vis rel" aria-hidden="true">
+          <div class="rrow"><span>High</span><i class="on t"></i><i class="on t"></i><i class="on t"></i><i class="on t"></i><i class="on t"></i></div>
+          <div class="rrow"><span>Moderate</span><i class="on a"></i><i class="on a"></i><i class="on a"></i><i></i><i></i></div>
+          <div class="rrow"><span>Low</span><i class="on r"></i><i></i><i></i><i></i><i></i></div>
+          <span class="chip">Look again when it's low</span></div><h3>How much should I trust it?</h3><p>Every result gets a reliability score: high, moderate or low. When PneuSense isn't sure, it says so and asks the doctor to look again.</p></div>
       </div>
-      <p class="offline">No internet and no new equipment. PneuSense runs on the hospital's own computer, so X-rays never leave the building.</p>
+      <p class="offline"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="21" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M4 36h40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M17 20.5a10 10 0 0 1 14 0M20.5 24a5 5 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M14 14l20 14" stroke="#D93F45" stroke-width="3" stroke-linecap="round"/></svg><span>No internet and no new equipment. PneuSense runs on the hospital's own computer, so X-rays never leave the building.</span></p>
     </div>
   </section>
 
@@ -658,8 +691,12 @@ function stopAuto(){
   CASES.forEach((_,i)=>setDone(i)); order([0,1,2,3,4],true); $("wsub").textContent="5 X-rays, most urgent first";
   if($("result").classList.contains("pending")) show(cur);
   $("app").classList.remove("playing");
-  status.innerHTML='Your turn: explore the results <button type="button" id="replay">Replay</button>';
-  $("replay").addEventListener("click",e=>{e.stopPropagation();startAuto();});
+  status.textContent="Your turn. The replay resumes after a few seconds without a click.";
+}
+let idle=null;
+function activity(){
+  stopAuto(); clearTimeout(idle);
+  if(!reduce) idle=setTimeout(()=>{if(!auto) startAuto();},5000);
 }
 function startAuto(){
   timers.forEach(clearTimeout); timers=[]; auto=true;
@@ -675,10 +712,13 @@ function startAuto(){
   });
   later(()=>{status.textContent="Sorting the worklist: most urgent first.";order([0,1,2,3,4],true);$("wsub").textContent="5 X-rays, most urgent first";},t+200);
   t+=1600;
-  const tour=k=>{if(!auto)return;show(k%5);status.textContent="Most urgent X-rays are read first. Click anywhere to take over.";later(()=>tour(k+1),3400);};
+  const tour=k=>{if(!auto)return;
+    if(k>=5){status.textContent="Starting the replay again.";later(startAuto,2000);return;}
+    show(k);status.textContent="Most urgent X-rays are read first. Click anywhere to take over.";later(()=>tour(k+1),3400);};
   later(()=>tour(0),t);
 }
-["pointerdown","keydown","wheel"].forEach(ev=>$("app").addEventListener(ev,e=>{if(e.target.id!=="replay") stopAuto();},{passive:true}));
+["pointerdown","keydown","wheel","input"].forEach(ev=>$("app").addEventListener(ev,activity,{passive:true}));
+$("app").addEventListener("pointermove",()=>{if(!auto&&idle){clearTimeout(idle);idle=setTimeout(()=>{if(!auto) startAuto();},5000);}},{passive:true});
 
 $("toReport").addEventListener("click",()=>{showReport(cur);$("reports").scrollIntoView({behavior:reduce?"auto":"smooth"});});
 
